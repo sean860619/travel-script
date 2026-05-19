@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>🎬 旅遊影片腳本</title>
+<style>
+:root {
+  --orange:#FF6B35; --navy:#1b2838;
+  --blue:#0077FF; --purple:#7B2D8B; --green:#1A936F;
+  --amber:#E8920A; --red:#D63031;
+  --bg:#f4f5f7; --card:#fff; --border:#e8eaed;
+  --text:#1a1a1a; --muted:#999;
+}
+.dark {
+  --bg:#111; --card:#1e1e1e; --border:#2a2a2a;
+  --text:#f0f0f0; --muted:#666;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:'PingFang TC','Microsoft JhengHei',sans-serif;background:var(--bg);color:var(--text)}
+
+/* TOPBAR */
+#topbar{
+  background:var(--navy);color:#fff;
+  padding:12px 16px 10px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+#topbar h1{font-size:15px;font-weight:800}
+#topbar .sub{font-size:11px;color:#8899aa;margin-top:1px}
+.icon-btn{
+  background:rgba(255,255,255,.12);border:none;color:#fff;
+  width:34px;height:34px;border-radius:8px;font-size:16px;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+}
+.icon-btn:active{opacity:.7}
+
+/* MODE TABS */
+#mode-tabs{
+  background:var(--navy);
+  display:flex;padding:0 16px 12px;gap:8px;
+}
+.tab-btn{
+  flex:1;border:none;border-radius:20px;padding:8px 0;
+  font-size:13px;font-weight:600;cursor:pointer;
+  background:rgba(255,255,255,.1);color:rgba(255,255,255,.6);
+  transition:.2s;
+}
+.tab-btn.active{background:var(--orange);color:#fff}
+
+/* PLAN VIEW (scrollable) */
+#plan-view{padding:16px;padding-bottom:40px}
+
+/* location chips */
+.loc-scroll{
+  display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;
+  scrollbar-width:none;margin-bottom:16px;
+}
+.loc-scroll::-webkit-scrollbar{display:none}
+.loc-chip{
+  flex-shrink:0;
+  border:2px solid var(--border);border-radius:20px;
+  padding:7px 14px;font-size:13px;font-weight:600;cursor:pointer;
+  background:var(--card);color:var(--text);transition:.15s;white-space:nowrap;
+}
+.loc-chip.active{border-color:var(--orange);background:var(--orange);color:#fff}
+.loc-day{font-size:10px;opacity:.7;margin-right:3px}
+
+/* script cards */
+.script-card{
+  background:var(--card);border-radius:14px;padding:16px;
+  margin-bottom:12px;border-left:4px solid var(--border);
+  box-shadow:0 1px 8px rgba(0,0,0,.06);
+}
+.script-card.say{border-color:var(--orange)}
+.script-card.shoot{border-color:var(--blue)}
+.script-card.tip-c{border-color:var(--purple)}
+.script-card.food{border-color:var(--green)}
+.script-card.stay{border-color:var(--amber)}
+
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.type-badge{font-size:11px;font-weight:700;padding:3px 10px;border-radius:10px}
+.say .type-badge{background:#fff0e8;color:var(--orange)}
+.shoot .type-badge{background:#e8f0ff;color:var(--blue)}
+.tip-c .type-badge{background:#f3e8ff;color:var(--purple)}
+.food .type-badge{background:#e8f8f0;color:var(--green)}
+.stay .type-badge{background:#fff5e0;color:var(--amber)}
+
+.ver-toggle{display:flex;gap:4px}
+.ver-btn{
+  font-size:10px;font-weight:700;padding:3px 9px;
+  border-radius:8px;border:1.5px solid var(--border);
+  background:transparent;color:var(--muted);cursor:pointer;
+}
+.ver-btn.on-long{border-color:var(--navy);background:var(--navy);color:#fff}
+.ver-btn.on-short{border-color:var(--orange);background:var(--orange);color:#fff}
+
+.card-text{font-size:15px;line-height:1.7;color:var(--text);margin-bottom:8px}
+.card-text em{color:var(--orange);font-style:normal;font-weight:700}
+.card-hint{font-size:12px;color:var(--muted);padding-top:8px;border-top:1px solid var(--border)}
+
+/* shot list */
+.section-title{font-size:12px;font-weight:700;letter-spacing:.6px;color:var(--muted);margin:20px 0 10px;text-transform:uppercase}
+.shot-item{
+  display:flex;align-items:center;gap:12px;
+  background:var(--card);border-radius:12px;padding:12px 14px;
+  margin-bottom:8px;box-shadow:0 1px 6px rgba(0,0,0,.05);cursor:pointer;
+}
+.shot-item:active{transform:scale(.98)}
+.shot-check{
+  width:24px;height:24px;border-radius:50%;
+  border:2px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;flex-shrink:0;
+}
+.shot-item.done .shot-check{background:var(--green);border-color:var(--green);color:#fff}
+.shot-icon{font-size:20px;flex-shrink:0}
+.shot-label{font-size:14px;font-weight:600}
+.shot-sub{font-size:11px;color:var(--muted);margin-top:2px}
+
+/* preview buttons */
+.preview-row{display:flex;gap:10px;margin-top:20px}
+.preview-btn{
+  flex:1;padding:14px 0;border-radius:12px;border:none;
+  font-size:14px;font-weight:700;cursor:pointer;
+}
+.preview-btn:active{opacity:.8}
+.preview-btn.long{background:var(--navy);color:#fff}
+.preview-btn.short{background:var(--orange);color:#fff}
+
+/* ═══════════════════════════
+   LIVE OVERLAY  ← 全螢幕固定蓋層
+═══════════════════════════ */
+#live-overlay{
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:100;
+  background:var(--bg);
+  flex-direction:column;
+  padding:16px;
+  /* iOS safe area */
+  padding-bottom:max(16px, env(safe-area-inset-bottom));
+}
+#live-overlay.open{display:flex}
+
+/* progress */
+.live-top{flex-shrink:0;margin-bottom:12px}
+.progress-row{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.progress-track{flex:1;background:var(--border);border-radius:4px;height:5px;overflow:hidden}
+.progress-fill{background:var(--orange);height:100%;border-radius:4px;transition:.4s}
+.progress-text{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap}
+
+/* location header */
+.live-loc-bar{
+  background:var(--orange);color:#fff;border-radius:14px;
+  padding:12px 16px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.live-loc-name{font-size:18px;font-weight:800}
+.live-loc-day{font-size:11px;opacity:.8;margin-top:2px}
+.live-ver-badge{
+  font-size:11px;font-weight:700;
+  background:rgba(255,255,255,.25);padding:3px 10px;border-radius:10px;
+  white-space:nowrap;
+}
+
+/* big card */
+#big-card{
+  flex:1;
+  border-radius:20px;
+  padding:24px 20px 20px;
+  box-shadow:0 4px 24px rgba(0,0,0,.12);
+  display:flex;flex-direction:column;
+  overflow:hidden;
+  margin:12px 0;
+  position:relative;
+  min-height:0;
+}
+#big-card.say{background:#FFF0E8}
+#big-card.shoot{background:#E8F0FF}
+#big-card.tip-c{background:#F3E8FF}
+#big-card.food{background:#E8F8F0}
+#big-card.stay{background:#FFF5E0}
+.dark #big-card.say{background:#2a1008}
+.dark #big-card.shoot{background:#08102a}
+.dark #big-card.tip-c{background:#18082a}
+.dark #big-card.food{background:#081a10}
+.dark #big-card.stay{background:#2a1e00}
+
+.card-ver-label{
+  position:absolute;top:14px;right:14px;
+  font-size:10px;font-weight:700;padding:3px 9px;border-radius:8px;
+}
+.card-ver-label.long{background:var(--navy);color:#fff}
+.card-ver-label.short{background:var(--orange);color:#fff}
+.card-ver-label.both{background:var(--green);color:#fff}
+
+.big-icon{font-size:36px;margin-bottom:10px;flex-shrink:0}
+.big-type{
+  font-size:11px;font-weight:800;letter-spacing:.6px;
+  opacity:.65;margin-bottom:10px;flex-shrink:0;
+}
+#big-card.say .big-type{color:var(--orange)}
+#big-card.shoot .big-type{color:var(--blue)}
+#big-card.tip-c .big-type{color:var(--purple)}
+#big-card.food .big-type{color:var(--green)}
+#big-card.stay .big-type{color:var(--amber)}
+
+.big-text{
+  font-size:20px;font-weight:700;line-height:1.65;
+  flex:1;overflow-y:auto;
+  color:var(--text);
+}
+.dark .big-text{color:#f0f0f0}
+.big-text em{color:var(--orange);font-style:normal}
+.big-hint{
+  font-size:13px;color:var(--muted);
+  padding-top:12px;margin-top:10px;
+  border-top:1px solid rgba(0,0,0,.08);
+  flex-shrink:0;
+}
+.dark .big-hint{border-color:rgba(255,255,255,.08)}
+
+/* next button */
+#next-btn{
+  flex-shrink:0;
+  background:var(--orange);color:#fff;border:none;
+  border-radius:16px;padding:18px 0;
+  font-size:17px;font-weight:800;cursor:pointer;
+  box-shadow:0 4px 16px rgba(255,107,53,.35);
+  width:100%;
+}
+#next-btn:active{transform:scale(.97);box-shadow:none}
+#next-btn.done-btn{background:var(--green);box-shadow:0 4px 16px rgba(26,147,111,.3)}
+
+/* done screen */
+#done-screen{
+  flex:1;
+  flex-direction:column;align-items:center;
+  justify-content:center;text-align:center;
+  padding:20px;display:none;
+}
+#done-screen.show{display:flex}
+.done-emoji{font-size:60px;margin-bottom:16px}
+.done-title{font-size:22px;font-weight:800;margin-bottom:8px}
+.done-sub{font-size:15px;color:var(--muted);line-height:1.6;margin-bottom:28px}
+.done-btns{display:flex;flex-direction:column;gap:10px;width:100%}
+.done-btn-r{
+  border:none;border-radius:14px;padding:15px 0;
+  font-size:15px;font-weight:700;cursor:pointer;width:100%;
+}
+.done-btn-r:active{opacity:.8}
+.btn-next-stop{background:var(--orange);color:#fff}
+.btn-replay{background:var(--card);color:var(--text);border:1.5px solid var(--border)}
+
+/* live mode close btn */
+#live-close-btn{
+  flex-shrink:0;
+  display:flex;align-items:center;gap:6px;
+  background:transparent;border:none;color:var(--muted);
+  font-size:13px;font-weight:600;cursor:pointer;
+  padding:4px 0 4px;margin-bottom:4px;
+  align-self:flex-start;
+}
+#live-close-btn:active{opacity:.6}
+
+/* PREVIEW MODAL */
+#modal-overlay{
+  display:none;position:fixed;inset:0;
+  background:rgba(0,0,0,.6);z-index:200;
+  align-items:flex-end;
+}
+#modal-overlay.open{display:flex}
+#modal{
+  background:var(--card);border-radius:20px 20px 0 0;
+  width:100%;max-height:85vh;display:flex;flex-direction:column;overflow:hidden;
+}
+.modal-hd{
+  padding:16px 20px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;flex-shrink:0;
+}
+.modal-hd-title{font-size:16px;font-weight:800}
+.modal-x{
+  background:var(--bg);border:none;border-radius:8px;
+  width:32px;height:32px;font-size:18px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;color:var(--text);
+}
+.modal-body{overflow-y:auto;padding:16px 20px 36px}
+.m-stop{margin-bottom:20px}
+.m-stop-name{font-size:13px;font-weight:800;color:var(--orange);margin-bottom:8px}
+.m-line{
+  font-size:14px;line-height:1.7;padding:10px 14px;
+  background:var(--bg);border-radius:10px;margin-bottom:6px;
+}
+.m-line-type{font-size:10px;font-weight:700;color:var(--muted);margin-bottom:2px}
+
+/* slide animation */
+@keyframes slideIn {
+  from{transform:translateX(40px);opacity:0}
+  to{transform:translateX(0);opacity:1}
+}
+.slide-in{animation:slideIn .22s ease}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div id="topbar">
+  <div>
+    <h1>🎬 旅遊影片腳本</h1>
+    <div class="sub" id="topbar-sub">上海浙江 2026</div>
+  </div>
+  <div style="display:flex;gap:8px">
+    <button class="icon-btn" id="edit-btn" onclick="toggleEditMode()" title="編輯模式">✏️</button>
+    <button class="icon-btn" id="dark-btn" onclick="toggleDark()">🌙</button>
+  </div>
+</div>
+
+<!-- MODE TABS -->
+<div id="mode-tabs">
+  <button class="tab-btn active" onclick="switchMode('plan')">📋 事前規劃</button>
+  <button class="tab-btn" onclick="switchMode('live')">🎬 即時拍攝</button>
+</div>
+
+<!-- PLAN VIEW -->
+<div id="plan-view" style="overflow-y:auto;height:calc(100vh - 103px)">
+  <div style="padding:16px;padding-bottom:40px">
+    <div class="loc-scroll" id="loc-chips"></div>
+    <div id="plan-cards"></div>
+    <div class="section-title">🎥 拍攝清單</div>
+    <div id="shot-list"></div>
+    <div class="preview-row">
+      <button class="preview-btn long" onclick="openPreview('long')">📺 預覽長版</button>
+      <button class="preview-btn short" onclick="openPreview('short')">📱 預覽短版</button>
+    </div>
+  </div>
+</div>
+
+<!-- LIVE OVERLAY (position:fixed，完全獨立於排版) -->
+<div id="live-overlay">
+
+  <button id="live-close-btn" onclick="switchMode('plan')">← 返回規劃</button>
+
+  <!-- 進度列 -->
+  <div class="live-top">
+    <div class="progress-row">
+      <div class="progress-track"><div class="progress-fill" id="live-fill"></div></div>
+      <div class="progress-text" id="live-count">1 / 1</div>
+    </div>
+    <div class="live-loc-bar">
+      <div>
+        <div class="live-loc-name" id="live-name">—</div>
+        <div class="live-loc-day" id="live-day">—</div>
+      </div>
+      <div class="live-ver-badge" id="live-ver-badge">長版</div>
+    </div>
+  </div>
+
+  <!-- 大卡片 -->
+  <div id="big-card" class="say">
+    <span class="card-ver-label long" id="big-ver"></span>
+    <div class="big-icon" id="big-icon">🎙️</div>
+    <div class="big-type" id="big-type">現在說這句 →</div>
+    <div class="big-text" id="big-text"></div>
+    <div class="big-hint" id="big-hint"></div>
+  </div>
+
+  <!-- 完成畫面 -->
+  <div id="done-screen">
+    <div class="done-emoji">🎉</div>
+    <div class="done-title" id="done-title">景點完成！</div>
+    <div class="done-sub" id="done-sub"></div>
+    <div class="done-btns">
+      <button class="done-btn-r btn-next-stop" id="done-next-btn" onclick="goNextStop()">前往下一站 →</button>
+      <button class="done-btn-r btn-replay" onclick="replayStop()">重播此景點</button>
+    </div>
+  </div>
+
+  <!-- 下一個按鈕 -->
+  <button id="next-btn" onclick="nextCue()">下一個提示 →</button>
+
+</div>
+
+<!-- PREVIEW MODAL -->
+<div id="modal-overlay" onclick="closeModal(event)">
+  <div id="modal">
+    <div class="modal-hd">
+      <div class="modal-hd-title" id="modal-title"></div>
+      <button class="modal-x" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+/* ── DATA ── */
+const DEFAULT_STOPS = [
+  {
+    name:'✈️ 出發', day:'6/28 · 出發日',
+    cards:[
+      { type:'say', ver:'both',
+        text:'「出發囉！今天從台灣桃園機場飛上海，這趟旅程總共<em>九天八夜</em>，我會帶大家走上海、杭州、烏鎮……」',
+        hint:'📌 在機場 check-in 時開始拍，帶出旅程期待感' },
+      { type:'shoot', ver:'both',
+        text:'拍登機證特寫、機場大廳人來人往、飛機起飛後的窗外雲景',
+        hint:'📌 這段剪成 30 秒 Reels 開頭效果很好' },
+      { type:'tip', ver:'both',
+        text:'🛫 桃園 → 上海浦東約 2.5 小時，落地記得開漫遊或買當地 SIM 卡',
+        hint:'📌 順便拍開 SIM 卡的過程，實用資訊觀眾最愛存' },
+      { type:'stay', ver:'long',
+        text:'🏨 6/28 住宿：待確認 🔲（上海第一晚建議選外灘附近，第二天早起拍晨景方便）',
+        hint:'📌 確認後點「✏️ 編輯」直接修改這行' },
+    ],
+    shots:[
+      {icon:'🛫', name:'登機前自拍', desc:'機場入境廳'},
+      {icon:'🎫', name:'登機證特寫', desc:'帶出旅程儀式感'},
+      {icon:'☁️', name:'窗外雲景', desc:'飛機起飛後拍'},
+      {icon:'🌆', name:'浦東夜景落地', desc:'抵達上海的第一眼'},
+    ]
+  },
+  {
+    name:'外灘', day:'6/29 · DAY 1',
+    cards:[
+      { type:'say', ver:'both',
+        text:'「大家好，我是 Sean！今天我們在<em>上海外灘</em>，你看身後這排百年建築，每一棟都有自己的故事……」',
+        hint:'📌 站在欄杆旁，東方明珠當背景' },
+      { type:'shoot', ver:'long',
+        text:'拍建築細節特寫：柱頭浮雕、羅馬窗框、銅製門環',
+        hint:'📌 慢移鏡頭，每個細節停 3 秒' },
+      { type:'say', ver:'long',
+        text:'「外灘的萬國建築群建於 1920 年代，融合哥德、巴洛克、文藝復興風格，見證了上海從小漁村變成國際大都市的整個過程。」',
+        hint:'📌 邊走邊說，讓鏡頭帶過外牆' },
+      { type:'say', ver:'both',
+        text:'「我最喜歡的角度是傍晚<em>六點半</em>，陸家嘴燈光亮起，和百年建築的倒影相疊，超美，今晚記得回來！」',
+        hint:'📌 白天先記氣氛，傍晚 18:30 補夜景' },
+      { type:'tip', ver:'both',
+        text:'⏰ 傍晚 18:30 記得回來補拍夜景，這個時間光線最漂亮',
+        hint:'📌 現在可以先設個手機提醒' },
+      { type:'say', ver:'short',
+        text:'「好，外灘到此，我們走去<em>豫園</em>——完全不同的老上海氛圍，走！」',
+        hint:'📌 鏡頭帶著腳步走出去，製造轉場感' },
+      { type:'food', ver:'both',
+        text:'🍽️ 午餐推薦：南京東路「<em>老正興</em>」本幫菜，必點紅燒肉、蔥油拌麵——100 年老店，CP 值超高',
+        hint:'📌 菜上桌時拍特寫，說一句「這個紅燒肉我已經念了好幾天」觀眾秒有共鳴' },
+      { type:'stay', ver:'long',
+        text:'🏨 6/29 住宿：待確認 🔲（建議外灘附近，步行到江邊方便補夜景）',
+        hint:'📌 確認後點「✏️ 編輯」直接修改' },
+    ],
+    shots:[
+      {icon:'🌅', name:'開場 wide shot', desc:'建築群為背景，全身入鏡'},
+      {icon:'🏛️', name:'建築細節特寫', desc:'柱頭、浮雕、窗框'},
+      {icon:'🚶', name:'跟拍走路', desc:'邊走邊說，臨場感'},
+      {icon:'🌃', name:'夜景補拍', desc:'傍晚 18:30 回來拍'},
+      {icon:'🛥️', name:'黃浦江視角', desc:'水面角度拍建築群'},
+      {icon:'🍽️', name:'午餐美食特寫', desc:'老正興紅燒肉'},
+    ]
+  },
+  {
+    name:'豫園', day:'6/29 · DAY 1',
+    cards:[
+      { type:'say', ver:'both',
+        text:'「從外灘走過來才 15 分鐘，感覺穿越了幾百年——這就是<em>豫園</em>，明朝 1559 年建的江南古典園林。」',
+        hint:'📌 穿過入口大門時開始說，帶出空間反差感' },
+      { type:'shoot', ver:'long',
+        text:'拍九曲橋的俯瞰角度和水中倒影',
+        hint:'📌 架高角度，選人少的空隙拍' },
+      { type:'say', ver:'both',
+        text:'「這條<em>九曲橋</em>有九個彎——傳說鬼怪走直線，九個彎能讓惡靈進不來。有點可怕但也很酷。」',
+        hint:'📌 站在橋上邊走邊說，最有感染力' },
+      { type:'tip', ver:'both',
+        text:'🍢 出口旁邊有上海小籠包老字號，記得入鏡推薦，觀眾最愛美食鏡頭！',
+        hint:'📌 美食容易讓觀眾留言互動' },
+      { type:'food', ver:'both',
+        text:'🥟 晚餐：城隍廟「<em>南翔饅頭店</em>」小籠包，一籠 8 顆，皮薄湯汁多——排隊 20 分鐘但值得，記得拍咬開流湯的畫面',
+        hint:'📌 說：「上海必吃第一名，其他都是炒作」觀眾一定會在留言區吵架，流量超高' },
+    ],
+    shots:[
+      {icon:'🏯', name:'入口大門', desc:'穿越時代感的開場'},
+      {icon:'🌉', name:'九曲橋俯瞰', desc:'選人少的時間拍'},
+      {icon:'🌊', name:'水中倒影', desc:'靜止的水面效果最好'},
+      {icon:'🥟', name:'小籠包咬開特寫', desc:'流湯畫面最誘人'},
+    ]
+  },
+  {
+    name:'西湖', day:'6/30 · DAY 2',
+    cards:[
+      { type:'say', ver:'both',
+        text:'「蘇東坡說：『欲把西湖比西子，淡妝濃抹總相宜』——杭州西湖在中國文人心中，大概就像<em>巴黎的塞納河</em>吧。」',
+        hint:'📌 湖畔長椅坐著說，背景要有水面' },
+      { type:'shoot', ver:'both',
+        text:'拍斷橋的全景和水中倒影',
+        hint:'📌 早上八點前人少，光線也最好' },
+      { type:'say', ver:'long',
+        text:'「西湖有十景，今天帶大家走最經典的：斷橋殘雪、平湖秋月、三潭印月。」',
+        hint:'📌 可配合地圖畫面，讓觀眾知道路線' },
+      { type:'say', ver:'short',
+        text:'「西湖最美的時間是<em>清晨</em>——薄霧、平靜的湖面，五分鐘就值回票價。」',
+        hint:'📌 短版核心金句，情感最強' },
+      { type:'tip', ver:'long',
+        text:'🚲 租電瓶車繞湖一圈 30 分鐘，最舒服的遊覽方式，記得入鏡！',
+        hint:'📌 實用小提示容易被截圖存起來' },
+      { type:'food', ver:'both',
+        text:'🐟 午餐必吃：「<em>樓外樓</em>」西湖醋魚——杭州第一名菜，酸甜開胃，外皮金黃，配一碗龍井蝦仁，標準杭州套餐',
+        hint:'📌 說：「沒吃西湖醋魚就等於沒來杭州」這句話觀眾很愛聽' },
+      { type:'stay', ver:'long',
+        text:'🏨 6/30–7/1 住宿：待確認 🔲（建議西湖北岸，早起推窗就是湖景）',
+        hint:'📌 確認後點「✏️ 編輯」直接修改' },
+    ],
+    shots:[
+      {icon:'🌅', name:'清晨薄霧', desc:'建議早上 7 點前抵達'},
+      {icon:'🌉', name:'斷橋全景', desc:'找最高點俯拍'},
+      {icon:'⛵', name:'遊船視角', desc:'從船上拍岸邊景色'},
+      {icon:'🌿', name:'荷花特寫', desc:'夏季限定，必拍'},
+      {icon:'🐟', name:'西湖醋魚特寫', desc:'樓外樓招牌菜'},
+    ]
+  },
+  {
+    name:'烏鎮', day:'7/2 · DAY 4',
+    cards:[
+      { type:'say', ver:'both',
+        text:'「如果只能去<em>一個</em>江南古鎮，我強烈推薦烏鎮——石板路、木造老屋和運河，真的還保留著千年前的樣子。」',
+        hint:'📌 站在運河邊石板路，背景要有木屋' },
+      { type:'shoot', ver:'both',
+        text:'清晨拍運河倒影和船夫划船',
+        hint:'📌 早上六點半，晨霧加倒影，畫面絕了' },
+      { type:'say', ver:'long',
+        text:'「烏鎮分東柵和西柵。東柵保存更原始，西柵有夜景，兩個都走才值得。」',
+        hint:'📌 可配合地圖分割畫面說明' },
+      { type:'tip', ver:'both',
+        text:'🌙 西柵夜景大概傍晚 6 點燈光亮起，這個時間到最值得',
+        hint:'📌 短版用提示卡，比說話更有衝擊力' },
+      { type:'food', ver:'both',
+        text:'🫕 必吃：「<em>烏鎮姑嫂餅</em>」配薑汁糖藕，在古鎮街邊攤買，邊走邊吃才有感覺——記得拍糖藕切開的剖面',
+        hint:'📌 說：「這個在台灣買不到，只能來這裡吃到」讓台灣觀眾心動' },
+      { type:'stay', ver:'long',
+        text:'🏠 7/2–7/3 住宿：待確認 🔲（建議西柵景區內民宿，窗外就是運河）',
+        hint:'📌 確認後點「✏️ 編輯」直接修改' },
+    ],
+    shots:[
+      {icon:'🛶', name:'船夫划船', desc:'清晨薄霧最有意境'},
+      {icon:'🏮', name:'西柵夜景', desc:'6 點後燈光亮起'},
+      {icon:'👘', name:'漢服街景', desc:'本地人穿漢服很好拍'},
+      {icon:'☕', name:'茶館特寫', desc:'坐下來拍生活感'},
+      {icon:'🏠', name:'民宿房間', desc:'運河窗景必拍'},
+    ]
+  },
+  {
+    name:'🏠 回台灣', day:'7/6 · 最後一天',
+    cards:[
+      { type:'say', ver:'both',
+        text:'「九天八夜的旅程，今天要回家了。這趟走了上海、杭州、烏鎮，每一個地方都有讓我驚豔的瞬間……」',
+        hint:'📌 在機場候機室或登機口拍，有點感性的收尾' },
+      { type:'say', ver:'short',
+        text:'「如果你也想來這裡，記得存下我的影片。下一趟旅程——不知道去哪了，但你們一定是第一個知道的。」',
+        hint:'📌 短版結尾 CTA，讓觀眾追蹤' },
+      { type:'shoot', ver:'both',
+        text:'拍幾個這趟旅程的回顧畫面：票根、地圖、買的紀念品、手寫筆記',
+        hint:'📌 這段做成旅程回顧 montage，配在片尾很有感覺' },
+      { type:'tip', ver:'both',
+        text:'✅ 回國必做：整理素材、備份手機，趁記憶還新鮮先記下每個景點的感受',
+        hint:'📌 飛機上沒網路，剛好用來整理思緒和腳本草稿' },
+    ],
+    shots:[
+      {icon:'✈️', name:'回程登機', desc:'和出發形成首尾呼應'},
+      {icon:'🎫', name:'票根紀念品', desc:'這趟旅程的實體記憶'},
+      {icon:'📸', name:'旅程回顧翻拍', desc:'用鏡頭重新看這趟旅程'},
+    ]
+  },
+];
+
+/* ── STATE ── */
+let stops = JSON.parse(localStorage.getItem('script-data') || 'null')
+  || DEFAULT_STOPS.map(s=>({...s, cards:s.cards.map(c=>({...c}))}));
+
+let planStopIdx = 0;
+let liveStopIdx = 0;
+let liveCueIdx  = 0;
+let isDark = false;
+let isEditMode = false;
+
+/* ── INIT ── */
+renderLocChips();
+renderPlanStop(0);
+
+/* ── PLAN ── */
+function renderLocChips() {
+  document.getElementById('loc-chips').innerHTML = stops.map((s,i) =>
+    `<div class="loc-chip ${i===0?'active':''}" onclick="selectLoc(${i},this)">
+       <span class="loc-day">${s.day.split('·')[0].trim()}</span>${s.name}
+     </div>`
+  ).join('');
+}
+
+function selectLoc(idx, el) {
+  document.querySelectorAll('.loc-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  planStopIdx = idx;
+  renderPlanStop(idx);
+}
+
+function renderPlanStop(idx) {
+  const s = stops[idx];
+  const typeLabel = {say:'🎙️ 說這句', shoot:'📷 拍這個', tip:'💡 小提示', food:'🍜 吃這個', stay:'🏨 住這裡'};
+  const clsMap = {say:'say',shoot:'shoot',tip:'tip-c',food:'food',stay:'stay'};
+  document.getElementById('plan-cards').innerHTML = s.cards.map((c,ci)=>`
+    <div class="script-card ${clsMap[c.type]||c.type}">
+      <div class="card-header">
+        <span class="type-badge">${typeLabel[c.type]}</span>
+        <div class="ver-toggle">
+          <button class="ver-btn ${c.ver==='long'||c.ver==='both'?'on-long':''}"
+            onclick="toggleVer(${idx},${ci},'long',this)">長版</button>
+          <button class="ver-btn ${c.ver==='short'||c.ver==='both'?'on-short':''}"
+            onclick="toggleVer(${idx},${ci},'short',this)">短版</button>
+        </div>
+      </div>
+      <div class="card-text" ${isEditMode?`contenteditable="true" data-stop="${idx}" data-cid="${ci}" data-field="text" onblur="saveCardEdit(this)"`:''}>${c.text}</div>
+      <div class="card-hint" ${isEditMode?`contenteditable="true" data-stop="${idx}" data-cid="${ci}" data-field="hint" onblur="saveCardEdit(this)"`:''}>${c.hint}</div>
+    </div>`
+  ).join('');
+
+  document.getElementById('shot-list').innerHTML = s.shots.map((sh,si)=>`
+    <div class="shot-item" id="sh-${idx}-${si}" onclick="toggleShot(${idx},${si})">
+      <div class="shot-check"></div>
+      <div class="shot-icon">${sh.icon}</div>
+      <div><div class="shot-label">${sh.name}</div><div class="shot-sub">${sh.desc}</div></div>
+    </div>`
+  ).join('');
+}
+
+function toggleVer(stopIdx, cardIdx, ver, btn) {
+  const c = stops[stopIdx].cards[cardIdx];
+  const hadLong  = c.ver==='long'  || c.ver==='both';
+  const hadShort = c.ver==='short' || c.ver==='both';
+  if (ver==='long')  c.ver = hadLong  ? (hadShort?'short':'none') : (hadShort?'both':'long');
+  else               c.ver = hadShort ? (hadLong?'long':'none')   : (hadLong?'both':'short');
+  renderPlanStop(stopIdx);
+}
+
+function toggleShot(stopIdx, si) {
+  const el = document.getElementById(`sh-${stopIdx}-${si}`);
+  el.classList.toggle('done');
+  el.querySelector('.shot-check').textContent = el.classList.contains('done') ? '✓' : '';
+}
+
+/* ── LIVE ── */
+function openLive(stopIdx) {
+  liveStopIdx = stopIdx;
+  liveCueIdx  = 0;
+  showCue();
+  document.getElementById('live-overlay').classList.add('open');
+}
+
+function getCues() {
+  return stops[liveStopIdx].cards.filter(c => c.ver !== 'none');
+}
+
+function showCue() {
+  const cues = getCues();
+  const stop = stops[liveStopIdx];
+  const done = document.getElementById('done-screen');
+  const card = document.getElementById('big-card');
+  const btn  = document.getElementById('next-btn');
+
+  done.classList.remove('show');
+  card.style.display = 'flex';
+  btn.style.display  = 'block';
+
+  if (cues.length === 0 || liveCueIdx >= cues.length) {
+    showDone(); return;
+  }
+
+  const cue = cues[liveCueIdx];
+  const iconMap = {say:'🎙️', shoot:'📷', tip:'💡', food:'🍜', stay:'🏨'};
+  const typeMap = {say:'現在說這句 →', shoot:'接著拍這個 →', tip:'小提示', food:'吃這個 →', stay:'住這裡 →'};
+  const verText = {long:'長版', short:'短版', both:'兩版都有'};
+  const verCls  = {long:'long', short:'short', both:'both'};
+
+  const liveClsMap = {say:'say',shoot:'shoot',tip:'tip-c',food:'food',stay:'stay'};
+  card.className = `${liveClsMap[cue.type]||cue.type} slide-in`;
+  // remove animation class after it plays so it can replay
+  setTimeout(() => card.classList.remove('slide-in'), 300);
+
+  document.getElementById('big-icon').textContent = iconMap[cue.type];
+  document.getElementById('big-type').textContent = typeMap[cue.type];
+  document.getElementById('big-text').innerHTML   = cue.text;
+  document.getElementById('big-hint').textContent = cue.hint;
+
+  const vl = document.getElementById('big-ver');
+  vl.textContent  = verText[cue.ver] || '兩版都有';
+  vl.className    = `card-ver-label ${verCls[cue.ver] || 'both'}`;
+
+  document.getElementById('live-name').textContent = stop.name;
+  document.getElementById('live-day').textContent  = stop.day;
+
+  const pct = Math.round((liveCueIdx + 1) / cues.length * 100);
+  document.getElementById('live-fill').style.width = pct + '%';
+  document.getElementById('live-count').textContent = `${liveCueIdx+1} / ${cues.length}`;
+
+  const isLast = liveCueIdx === cues.length - 1;
+  btn.textContent = isLast ? '✓ 完成此景點！' : '下一個提示 →';
+  btn.className   = isLast ? 'done-btn' : '';
+}
+
+function nextCue() {
+  const cues = getCues();
+  if (liveCueIdx < cues.length - 1) {
+    liveCueIdx++;
+    showCue();
+  } else {
+    showDone();
+  }
+}
+
+function showDone() {
+  const card = document.getElementById('big-card');
+  const btn  = document.getElementById('next-btn');
+  const done = document.getElementById('done-screen');
+
+  card.style.display = 'none';
+  btn.style.display  = 'none';
+  done.classList.add('show');
+
+  document.getElementById('done-title').textContent = `${stops[liveStopIdx].name} 拍攝完成 🎉`;
+  const nextStop = stops[liveStopIdx + 1];
+  document.getElementById('done-sub').textContent = nextStop
+    ? `下一站：${nextStop.name}（${nextStop.day}）`
+    : '所有景點拍攝完成！素材齊全，可以開始剪輯了 🎞️';
+
+  const nextBtn = document.getElementById('done-next-btn');
+  if (nextStop) {
+    nextBtn.textContent = `前往下一站：${nextStop.name} →`;
+    nextBtn.style.display = 'block';
+  } else {
+    nextBtn.style.display = 'none';
+  }
+}
+
+function goNextStop() {
+  if (liveStopIdx < stops.length - 1) {
+    liveStopIdx++;
+    liveCueIdx = 0;
+    // sync plan chips
+    document.querySelectorAll('.loc-chip').forEach((c,i)=>c.classList.toggle('active',i===liveStopIdx));
+    showCue();
+  }
+}
+
+function replayStop() {
+  liveCueIdx = 0;
+  showCue();
+}
+
+/* ── MODE SWITCH ── */
+function switchMode(mode) {
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',(i===0&&mode==='plan')||(i===1&&mode==='live')));
+  if (mode === 'live') {
+    openLive(planStopIdx); // 從目前規劃的景點開始
+  } else {
+    document.getElementById('live-overlay').classList.remove('open');
+  }
+}
+
+/* ── PREVIEW ── */
+function openPreview(ver) {
+  document.getElementById('modal-title').textContent = ver==='long' ? '📺 長版腳本' : '📱 短版腳本（Reels）';
+  let html = '';
+  stops.forEach(s => {
+    const cards = s.cards.filter(c => ver==='long' ? c.ver==='long'||c.ver==='both' : c.ver==='short'||c.ver==='both');
+    if (!cards.length) return;
+    html += `<div class="m-stop"><div class="m-stop-name">📍 ${s.name}</div>`;
+    cards.forEach(c => {
+      const tl = {say:'說這句',shoot:'拍這個',tip:'提示',food:'吃這個',stay:'住這裡'}[c.type] || c.type;
+      html += `<div class="m-line"><div class="m-line-type">${tl}</div>${c.text.replace(/<\/?em>/g,'')}</div>`;
+    });
+    html += '</div>';
+  });
+  document.getElementById('modal-body').innerHTML = html ||
+    '<p style="color:var(--muted);text-align:center;padding:24px">沒有標記此版本<br>請先在規劃模式標記「短版」或「長版」</p>';
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function closeModal(e) {
+  if (!e || e.target===document.getElementById('modal-overlay'))
+    document.getElementById('modal-overlay').classList.remove('open');
+}
+
+/* ── DARK MODE ── */
+function toggleDark() {
+  isDark = !isDark;
+  document.body.classList.toggle('dark', isDark);
+  document.getElementById('dark-btn').textContent = isDark ? '☀️' : '🌙';
+}
+
+/* ── EDIT MODE ── */
+function toggleEditMode() {
+  isEditMode = !isEditMode;
+  const btn = document.getElementById('edit-btn');
+  btn.style.background = isEditMode ? 'var(--orange)' : 'rgba(255,255,255,.12)';
+  btn.title = isEditMode ? '完成編輯' : '編輯腳本';
+  renderPlanStop(planStopIdx);
+  if (isEditMode) {
+    // hint toast
+    const toast = document.createElement('div');
+    toast.textContent = '✏️ 點卡片文字即可直接修改，離開框自動儲存';
+    Object.assign(toast.style, {
+      position:'fixed',bottom:'28px',left:'50%',transform:'translateX(-50%)',
+      background:'rgba(0,0,0,.75)',color:'#fff',borderRadius:'12px',
+      padding:'10px 18px',fontSize:'13px',zIndex:'300',
+      whiteSpace:'nowrap',pointerEvents:'none'
+    });
+    document.body.appendChild(toast);
+    setTimeout(()=>toast.remove(), 2800);
+  }
+}
+
+function saveCardEdit(el) {
+  const si = +el.dataset.stop;
+  const ci = +el.dataset.cid;
+  const field = el.dataset.field;
+  stops[si].cards[ci][field] = el.innerHTML;
+  saveToStorage();
+}
+
+function saveToStorage() {
+  localStorage.setItem('script-data', JSON.stringify(stops));
+}
+</script>
+</body>
+</html>
