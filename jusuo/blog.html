@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JUSUO Blog｜房東必讀 × AI工作術 × 電子報</title>
+<meta name="description" content="JUSUO 居所官方部落格，提供房東必讀、AI 工作術、每週電子報，讓你成為更聰明的屋主。">
+<style>
+:root {
+  --brown: #8B6B4A;
+  --brown-light: #A8876A;
+  --brown-dark: #6B5038;
+  --green: #7A9E7E;
+  --gold: #C9A96E;
+  --cream: #FAF8F5;
+  --cream-dark: #F0EBE4;
+  --border: #E8DDD4;
+  --text: #2D2620;
+  --text-mid: #6B5E54;
+  --text-light: #9E8E84;
+  --white: #FFFFFF;
+  --shadow: 0 2px 16px rgba(45,38,32,.07);
+  --shadow-md: 0 8px 32px rgba(45,38,32,.12);
+}
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { font-family:'PingFang TC','Microsoft JhengHei','Noto Sans TC',sans-serif; background:var(--cream); color:var(--text); }
+
+/* NAV (same as index) */
+#nav {
+  position:fixed; top:0; left:0; right:0; z-index:100;
+  background:rgba(250,248,245,.96); backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+  padding:0 5%; display:flex; align-items:center; justify-content:space-between; height:64px;
+}
+.nav-logo { display:flex; align-items:center; gap:10px; text-decoration:none; }
+.nav-logo-mark { width:36px; height:36px; border-radius:8px; background:var(--brown); color:var(--white); display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:900; letter-spacing:-1px; }
+.nav-logo-text { font-size:17px; font-weight:800; color:var(--text); }
+.nav-logo-text span { color:var(--brown); }
+.nav-links { display:flex; align-items:center; gap:28px; }
+.nav-links a { font-size:14px; font-weight:600; color:var(--text-mid); text-decoration:none; transition:.2s; }
+.nav-links a:hover, .nav-links a.active { color:var(--brown); }
+.nav-cta { background:var(--brown); color:var(--white); border:none; border-radius:20px; padding:9px 20px; font-size:13px; font-weight:700; cursor:pointer; text-decoration:none; }
+.hamburger { display:none; flex-direction:column; gap:5px; background:none; border:none; cursor:pointer; padding:4px; }
+.hamburger span { display:block; width:22px; height:2px; background:var(--text); border-radius:2px; }
+#mobile-menu { display:none; position:fixed; top:64px; left:0; right:0; background:var(--white); border-bottom:1px solid var(--border); padding:16px 5% 24px; z-index:99; }
+#mobile-menu a { display:block; padding:12px 0; font-size:15px; font-weight:600; color:var(--text); text-decoration:none; border-bottom:1px solid var(--border); }
+#mobile-menu a:last-child { border:none; }
+#mobile-menu.open { display:block; }
+
+/* BLOG HEADER */
+#blog-header {
+  margin-top:64px; background:linear-gradient(135deg,#F5EFE8,#EDE4D8);
+  padding:60px 5% 48px; text-align:center;
+}
+.blog-hero-tag { display:inline-block; background:var(--white); border:1px solid var(--border); border-radius:20px; padding:5px 16px; font-size:12px; font-weight:700; color:var(--brown); margin-bottom:16px; }
+.blog-hero-title { font-size:clamp(28px,5vw,48px); font-weight:900; color:var(--text); margin-bottom:12px; }
+.blog-hero-sub { font-size:15px; color:var(--text-mid); }
+
+/* CATEGORY TABS */
+#cat-tabs { background:var(--white); border-bottom:1px solid var(--border); padding:0 5%; display:flex; gap:0; overflow-x:auto; scrollbar-width:none; }
+#cat-tabs::-webkit-scrollbar { display:none; }
+.cat-tab { flex-shrink:0; padding:16px 20px; font-size:14px; font-weight:700; color:var(--text-light); border-bottom:3px solid transparent; cursor:pointer; transition:.2s; background:none; border-top:none; border-left:none; border-right:none; }
+.cat-tab:hover { color:var(--brown); }
+.cat-tab.active { color:var(--brown); border-bottom-color:var(--brown); }
+
+/* MAIN LAYOUT */
+#blog-main { max-width:1200px; margin:0 auto; padding:40px 5% 80px; display:grid; grid-template-columns:1fr 320px; gap:40px; }
+
+/* FEATURED */
+.featured-card {
+  background:var(--white); border-radius:24px; overflow:hidden;
+  box-shadow:var(--shadow); margin-bottom:32px; display:grid;
+  grid-template-columns:1fr 1fr; text-decoration:none; transition:.3s;
+}
+.featured-card:hover { transform:translateY(-3px); box-shadow:var(--shadow-md); }
+.featured-img { min-height:280px; display:flex; align-items:center; justify-content:center; font-size:64px; background:linear-gradient(135deg,#E8D8C8,#D4C0A8); }
+.featured-body { padding:36px; display:flex; flex-direction:column; justify-content:center; }
+.featured-tag { display:inline-block; background:var(--cream); border-radius:8px; padding:4px 12px; font-size:11px; font-weight:700; color:var(--brown); margin-bottom:16px; }
+.featured-title { font-size:22px; font-weight:900; color:var(--text); line-height:1.4; margin-bottom:12px; }
+.featured-excerpt { font-size:14px; color:var(--text-mid); line-height:1.8; margin-bottom:20px; }
+.featured-meta { font-size:12px; color:var(--text-light); display:flex; align-items:center; gap:12px; }
+
+/* ARTICLE GRID */
+.articles-section-title { font-size:13px; font-weight:700; letter-spacing:.5px; color:var(--text-light); text-transform:uppercase; margin-bottom:20px; padding-bottom:12px; border-bottom:2px solid var(--border); }
+.articles-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+.article-card {
+  background:var(--white); border:1px solid var(--border); border-radius:16px;
+  overflow:hidden; text-decoration:none; transition:.3s; display:block;
+}
+.article-card:hover { transform:translateY(-3px); box-shadow:var(--shadow-md); border-color:var(--brown); }
+.article-img { height:140px; display:flex; align-items:center; justify-content:center; font-size:36px; }
+.article-img.c1 { background:linear-gradient(135deg,#E8D8C8,#D4C0A8); }
+.article-img.c2 { background:linear-gradient(135deg,#D0E4D0,#B8D4B8); }
+.article-img.c3 { background:linear-gradient(135deg,#F0E4C8,#DDD0A8); }
+.article-img.c4 { background:linear-gradient(135deg,#DDD4E8,#C8BCD8); }
+.article-img.c5 { background:linear-gradient(135deg,#E4D8D0,#D0C4B8); }
+.article-body { padding:16px; }
+.article-tag { display:inline-block; border-radius:6px; padding:3px 8px; font-size:10px; font-weight:700; margin-bottom:8px; }
+.article-tag.landlord { background:#FFF0E8; color:var(--brown); }
+.article-tag.ai { background:#E8F0FF; color:#4A6AB8; }
+.article-tag.newsletter { background:#E8F5E8; color:var(--green); }
+.article-title { font-size:14px; font-weight:800; color:var(--text); line-height:1.5; margin-bottom:8px; }
+.article-meta { font-size:11px; color:var(--text-light); display:flex; justify-content:space-between; }
+
+/* SIDEBAR */
+.sidebar { }
+.sidebar-card { background:var(--white); border:1px solid var(--border); border-radius:16px; padding:24px; margin-bottom:20px; }
+.sidebar-title { font-size:14px; font-weight:800; color:var(--text); margin-bottom:16px; padding-bottom:12px; border-bottom:2px solid var(--border); }
+
+/* Newsletter */
+.newsletter-desc { font-size:13px; color:var(--text-mid); line-height:1.8; margin-bottom:16px; }
+.newsletter-input { width:100%; padding:10px 14px; border:1.5px solid var(--border); border-radius:10px; font-size:13px; font-family:inherit; margin-bottom:10px; background:var(--cream); outline:none; }
+.newsletter-btn { width:100%; background:var(--brown); color:var(--white); border:none; border-radius:10px; padding:11px; font-size:13px; font-weight:700; cursor:pointer; }
+
+/* Popular */
+.popular-item { display:flex; gap:12px; padding:10px 0; border-bottom:1px solid var(--border); text-decoration:none; }
+.popular-item:last-child { border:none; padding-bottom:0; }
+.popular-num { font-size:18px; font-weight:900; color:var(--border); width:24px; flex-shrink:0; }
+.popular-title { font-size:13px; font-weight:700; color:var(--text); line-height:1.5; }
+.popular-meta { font-size:11px; color:var(--text-light); margin-top:3px; }
+
+/* Tags */
+.tag-cloud { display:flex; flex-wrap:wrap; gap:8px; }
+.tag-item { background:var(--cream); border:1px solid var(--border); border-radius:8px; padding:5px 12px; font-size:12px; font-weight:600; color:var(--text-mid); cursor:pointer; transition:.2s; text-decoration:none; display:inline-block; }
+.tag-item:hover { background:var(--brown); color:var(--white); border-color:var(--brown); }
+
+/* FOOTER */
+footer { background:var(--text); color:rgba(255,255,255,.7); padding:48px 5% 28px; }
+.footer-bottom { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; padding-top:20px; border-top:1px solid rgba(255,255,255,.1); }
+.footer-logo-w { font-size:18px; font-weight:900; color:var(--white); margin-bottom:8px; }
+.footer-logo-w span { color:var(--gold); }
+.footer-copy { font-size:12px; }
+.footer-links { display:flex; gap:20px; }
+.footer-links a { font-size:12px; color:rgba(255,255,255,.5); text-decoration:none; }
+
+/* RESPONSIVE */
+@media (max-width:900px) {
+  .nav-links, .nav-cta { display:none; }
+  .hamburger { display:flex; }
+  #blog-main { grid-template-columns:1fr; }
+  .featured-card { grid-template-columns:1fr; }
+  .featured-img { min-height:200px; }
+  .articles-grid { grid-template-columns:1fr; }
+}
+@media (max-width:600px) {
+  #blog-main { padding:24px 5% 60px; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="nav">
+  <a class="nav-logo" href="index.html">
+    <div class="nav-logo-mark">居</div>
+    <div class="nav-logo-text">JUSUO <span>居所</span></div>
+  </a>
+  <div class="nav-links">
+    <a href="index.html">首頁</a>
+    <a href="#">委託管理</a>
+    <a href="#">空間改造</a>
+    <a href="#">商空租借</a>
+    <a href="#">房源查詢</a>
+    <a href="blog.html" class="active">JUSUO Blog</a>
+    <a href="index.html#contact">聯絡我們</a>
+  </div>
+  <a class="nav-cta" href="index.html#contact">立即諮詢</a>
+  <button class="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></button>
+</nav>
+<div id="mobile-menu">
+  <a href="index.html">首頁</a>
+  <a href="#">委託管理</a>
+  <a href="#">老屋改造</a>
+  <a href="#">商空租借</a>
+  <a href="#">房源查詢</a>
+  <a href="blog.html">JUSUO Blog</a>
+  <a href="index.html#contact">聯絡我們</a>
+</div>
+
+<!-- BLOG HEADER -->
+<div id="blog-header">
+  <div class="blog-hero-tag">JUSUO Blog</div>
+  <h1 class="blog-hero-title">知識讓你成為<br>更聰明的屋主</h1>
+  <p class="blog-hero-sub">房東必讀 · AI 工作術 · 每週電子報</p>
+</div>
+
+<!-- CATEGORY TABS -->
+<div id="cat-tabs">
+  <button class="cat-tab active" onclick="filterCat('all',this)">全部文章</button>
+  <button class="cat-tab" onclick="filterCat('landlord',this)">🏠 房東必讀</button>
+  <button class="cat-tab" onclick="filterCat('ai',this)">🤖 AI 工作術</button>
+  <button class="cat-tab" onclick="filterCat('newsletter',this)">📬 電子報</button>
+</div>
+
+<!-- MAIN -->
+<div id="blog-main">
+  <!-- LEFT: ARTICLES -->
+  <div>
+    <!-- FEATURED -->
+    <a class="featured-card" href="#" id="featured-article">
+      <div class="featured-img">📋</div>
+      <div class="featured-body">
+        <span class="featured-tag">🏠 房東必讀 · 精選</span>
+        <div class="featured-title">租屋合約 10 大陷阱，新手屋主一定要看</div>
+        <div class="featured-excerpt">租屋市場糾紛，往往從合約簽下去那一刻就埋下伏筆。這篇整理了最常見的 10 個陷阱，每一個都有真實案例，讓你簽約前做好功課。</div>
+        <div class="featured-meta">
+          <span>2026-05-15</span>
+          <span>·</span>
+          <span>5 分鐘閱讀</span>
+          <span>·</span>
+          <span>by JUSUO</span>
+        </div>
+      </div>
+    </a>
+
+    <!-- ARTICLES -->
+    <div class="articles-section-title" id="articles-label">最新文章</div>
+    <div class="articles-grid" id="articles-grid">
+
+      <a class="article-card" href="#" data-cat="ai">
+        <div class="article-img c2">🤖</div>
+        <div class="article-body">
+          <span class="article-tag ai">🤖 AI 工作術</span>
+          <div class="article-title">用 Claude 寫租賃合約、催租信、修繕通知，一鍵搞定</div>
+          <div class="article-meta"><span>2026-05-10</span><span>8 分鐘</span></div>
+        </div>
+      </a>
+
+      <a class="article-card" href="#" data-cat="newsletter">
+        <div class="article-img c3">📬</div>
+        <div class="article-body">
+          <span class="article-tag newsletter">📬 電子報</span>
+          <div class="article-title">JUSUO 週報 #23｜台北租金指數創三年新高</div>
+          <div class="article-meta"><span>2026-05-05</span><span>6 分鐘</span></div>
+        </div>
+      </a>
+
+      <a class="article-card" href="#" data-cat="landlord">
+        <div class="article-img c1">🔨</div>
+        <div class="article-body">
+          <span class="article-tag landlord">🏠 房東必讀</span>
+          <div class="article-title">修繕費誰出？屋主、房客責任怎麼劃分才合理</div>
+          <div class="article-meta"><span>2026-04-28</span><span>6 分鐘</span></div>
+        </div>
+      </a>
+
+      <a class="article-card" href="#" data-cat="ai">
+        <div class="article-img c4">📓</div>
+        <div class="article-body">
+          <span class="article-tag ai">🤖 AI 工作術</span>
+          <div class="article-title">用 Notion 打造你的房東管理系統：10分鐘從零開始</div>
+          <div class="article-meta"><span>2026-04-20</span><span>10 分鐘</span></div>
+        </div>
+      </a>
+
+      <a class="article-card" href="#" data-cat="newsletter">
+        <div class="article-img c3">📊</div>
+        <div class="article-body">
+          <span class="article-tag newsletter">📬 電子報</span>
+          <div class="article-title">JUSUO 週報 #21｜老屋改造真實成本大公開</div>
+          <div class="article-meta"><span>2026-04-14</span><span>7 分鐘</span></div>
+        </div>
+      </a>
+
+      <a class="article-card" href="#" data-cat="landlord">
+        <div class="article-img c5">📜</div>
+        <div class="article-body">
+          <span class="article-tag landlord">🏠 房東必讀</span>
+          <div class="article-title">押金怎麼收才合法？2026 最新規定整理</div>
+          <div class="article-meta"><span>2026-04-05</span><span>4 分鐘</span></div>
+        </div>
+      </a>
+
+    </div>
+    <div style="text-align:center;margin-top:32px">
+      <button style="background:transparent;border:2px solid var(--border);border-radius:12px;padding:12px 32px;font-size:14px;font-weight:700;color:var(--text-mid);cursor:pointer" onclick="this.textContent='載入中…'">載入更多文章</button>
+    </div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+
+    <!-- Newsletter -->
+    <div class="sidebar-card" style="background:linear-gradient(135deg,var(--brown),var(--brown-dark));border:none">
+      <div class="sidebar-title" style="color:var(--white);border-color:rgba(255,255,255,.2)">📬 訂閱 JUSUO 週報</div>
+      <p class="newsletter-desc" style="color:rgba(255,255,255,.8)">每週一封，整理台北租金趨勢、法規更新、AI 房東工具，直送信箱。</p>
+      <input class="newsletter-input" type="email" placeholder="your@email.com" style="background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.2);color:var(--white)">
+      <button class="newsletter-btn" style="background:var(--white);color:var(--brown)">免費訂閱</button>
+    </div>
+
+    <!-- Popular -->
+    <div class="sidebar-card">
+      <div class="sidebar-title">🔥 熱門文章</div>
+      <a class="popular-item" href="#">
+        <div class="popular-num">01</div>
+        <div>
+          <div class="popular-title">租屋合約 10 大陷阱</div>
+          <div class="popular-meta">🏠 房東必讀 · 5分鐘</div>
+        </div>
+      </a>
+      <a class="popular-item" href="#">
+        <div class="popular-num">02</div>
+        <div>
+          <div class="popular-title">用 Claude 搞定租賃文件</div>
+          <div class="popular-meta">🤖 AI工作術 · 8分鐘</div>
+        </div>
+      </a>
+      <a class="popular-item" href="#">
+        <div class="popular-num">03</div>
+        <div>
+          <div class="popular-title">修繕費誰出？責任劃分</div>
+          <div class="popular-meta">🏠 房東必讀 · 6分鐘</div>
+        </div>
+      </a>
+      <a class="popular-item" href="#">
+        <div class="popular-num">04</div>
+        <div>
+          <div class="popular-title">Notion 房東管理系統</div>
+          <div class="popular-meta">🤖 AI工作術 · 10分鐘</div>
+        </div>
+      </a>
+    </div>
+
+    <!-- Tags -->
+    <div class="sidebar-card">
+      <div class="sidebar-title">🏷️ 文章標籤</div>
+      <div class="tag-cloud">
+        <a class="tag-item" href="#">合約</a>
+        <a class="tag-item" href="#">AI工具</a>
+        <a class="tag-item" href="#">修繕</a>
+        <a class="tag-item" href="#">租金</a>
+        <a class="tag-item" href="#">老屋改造</a>
+        <a class="tag-item" href="#">Notion</a>
+        <a class="tag-item" href="#">包租代管</a>
+        <a class="tag-item" href="#">投資</a>
+        <a class="tag-item" href="#">法規</a>
+        <a class="tag-item" href="#">押金</a>
+      </div>
+    </div>
+
+    <!-- About -->
+    <div class="sidebar-card" style="text-align:center">
+      <div style="font-size:40px;margin-bottom:12px">🏠</div>
+      <div style="font-size:16px;font-weight:800;color:var(--text);margin-bottom:8px">JUSUO 居所</div>
+      <p style="font-size:13px;color:var(--text-mid);line-height:1.8;margin-bottom:16px">台北、新北專業租賃管理品牌，讓房子真正成為家。</p>
+      <a href="index.html#contact" style="display:block;background:var(--brown);color:var(--white);border-radius:10px;padding:10px;font-size:13px;font-weight:700;text-decoration:none">免費諮詢服務</a>
+    </div>
+
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div style="margin-bottom:24px">
+    <div class="footer-logo-w">JUSUO <span>居所</span></div>
+    <p style="font-size:13px;line-height:1.8;max-width:300px">台北、新北專業租賃管理品牌。讓房子真正成為家。</p>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2026 JUSUO 居所 版權所有</div>
+    <div class="footer-links">
+      <a href="#">隱私權政策</a>
+      <a href="#">服務條款</a>
+      <a href="index.html#contact">聯絡我們</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+function toggleMenu() {
+  document.getElementById('mobile-menu').classList.toggle('open');
+}
+
+function filterCat(cat, btn) {
+  document.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+
+  const cards = document.querySelectorAll('.article-card');
+  const featured = document.getElementById('featured-article');
+  const label = document.getElementById('articles-label');
+
+  if (cat === 'all') {
+    cards.forEach(c => c.style.display = 'block');
+    featured.style.display = 'grid';
+    label.textContent = '最新文章';
+  } else {
+    featured.style.display = cat === 'landlord' ? 'grid' : 'none';
+    cards.forEach(c => {
+      c.style.display = c.dataset.cat === cat ? 'block' : 'none';
+    });
+    const labelMap = { landlord:'🏠 房東必讀', ai:'🤖 AI 工作術', newsletter:'📬 電子報' };
+    label.textContent = labelMap[cat] || '文章';
+  }
+}
+</script>
+</body>
+</html>
